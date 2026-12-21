@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: taskuser
+      POSTGRES_PASSWORD: taskpass
+      POSTGRES_DB: tasks
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+  backend:
+    image: ${DOCKERHUB_USER}/taskmanager-backend:latest
+    pull_policy: always
+    environment:
+      DB_HOST: db
+      DB_USER: taskuser
+      DB_PASSWORD: taskpass
+      DB_NAME: tasks
+    depends_on:
+      - db
+  frontend:
+    image: ${DOCKERHUB_USER}/taskmanager-frontend:latest
+    pull_policy: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+volumes:
+  dbdata:

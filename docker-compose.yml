@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: taskuser
+      POSTGRES_PASSWORD: taskpass
+      POSTGRES_DB: tasks
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+  backend:
+    build: ./backend
+    image: local/taskmanager-backend:latest
+    environment:
+      DB_HOST: db
+      DB_USER: taskuser
+      DB_PASSWORD: taskpass
+      DB_NAME: tasks
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+  frontend:
+    build: ./frontend
+    image: local/taskmanager-frontend:latest
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+volumes:
+  dbdata:
